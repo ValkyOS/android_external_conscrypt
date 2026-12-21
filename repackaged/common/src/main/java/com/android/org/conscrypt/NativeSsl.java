@@ -339,9 +339,13 @@ final class NativeSsl {
         return toBoringSslGroups(namedGroups);
     }
 
+    // Prefer hybrid TLS 1.3 key exchange. Keep the original classical groups for
+    // older peers. Explicit SSLParameters and jdk.tls.namedGroups take precedence.
+    private static final int[] DEFAULT_NAMED_GROUPS = toBoringSslGroups(
+            new String[] {"X25519MLKEM768", "X25519", "P-256", "P-384"});
+
     private static void setDefaultNamedGroups(long ssl, NativeSsl sslHolder) {
-        // When the groups list is empty, the default named groups are used.
-        NativeCrypto.SSL_set1_groups(ssl, sslHolder, new int[0]);
+        NativeCrypto.SSL_set1_groups(ssl, sslHolder, DEFAULT_NAMED_GROUPS);
     }
 
     void initialize(String hostname) throws IOException {
